@@ -1,1 +1,4 @@
 # sha256  path. Statements locked after their A<->B PR merged. Lines are only ever added (scripts/gate.py, check 6).
+3d82ac0806e31c02c07fb4ff13e663fcbfad8aed09aaa78a90a3583c84eb89ae  Theorems/WallaceBolyaiGerwien/A.lean
+c415ac4a4cc0c5551d899a48b0664e30de7634707428c33d72aa9186473df7c2  Theorems/WallaceBolyaiGerwien/B.lean
+0de0e1b0aa47170da49dea9faca0bf13c72a7c87243083153d5e02a21a68a4ec  Theorems/WallaceBolyaiGerwien/Equiv.lean
