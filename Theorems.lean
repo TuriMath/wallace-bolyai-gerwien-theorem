@@ -2,3 +2,10 @@
 import Theorems.WallaceBolyaiGerwien.A
 import Theorems.WallaceBolyaiGerwien.B
 import Theorems.WallaceBolyaiGerwien.Equiv
+import Theorems.WallaceBolyaiGerwien.Basic
+import Theorems.WallaceBolyaiGerwien.Cut
+import Theorems.WallaceBolyaiGerwien.Rigid
+import Theorems.WallaceBolyaiGerwien.Measure
+import Theorems.WallaceBolyaiGerwien.Cong
+import Theorems.WallaceBolyaiGerwien.Core
+import Theorems.WallaceBolyaiGerwien.Proof

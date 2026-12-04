@@ -1,0 +1,14 @@
+{
+  "slug": "WallaceBolyaiGerwien",
+  "issue": "TuriMath/wallace-bolyai-gerwien-theorem#1",
+  "tier": 3,
+  "source": "Wikipedia, Wallace-Bolyai-Gerwien theorem (Formulation); Boltianskii, Hilbert's Third Problem, Ch. 1",
+  "statement_provenance": "blind-double",
+  "verdict": "proved",
+  "attempts": {"formalize_rounds": 1, "equiv": 1, "prove": 1},
+  "mathlib_lemmas": ["convexHull_min", "Convex.closure_interior_eq_closure_of_nonempty_interior", "interior_convexHull_nonempty_iff_affineSpan_eq_top", "Convex.addHaar_frontier", "Homeomorph.image_interior", "LinearIsometryEquiv.measurePreserving", "IsometryEquiv.toRealAffineIsometryEquiv", "MeasureTheory.Measure.addHaar_image_linearMap"],
+  "calibration": false,
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "notes": "Proved for statement B in R x R, transferred to A via Equiv. Route: Poly -> Tri (disjointify by cutting along edge lines, cut_tri via cevian splits), Cong is an equivalence (refinement uses Tri_inter and regularity), triangle ~ parallelogram ~ rectangle by shears (translations only), stack rectangles, compare volumes."
+}
