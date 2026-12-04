@@ -213,4 +213,120 @@ theorem cut_interior_pos {a b c : Pt} (hg : B.cross a b c ≠ 0) :
     interior_nonneg_pos n2 w2 (fun q hq => (he ▸ hq : _).2.1) hp,
     interior_nonneg_pos n3 w3 (fun q hq => (he ▸ hq : _).2.2) hp⟩
 
+
+theorem cut3 {D : Set Pt} (hD : Tri D) {a b c : Pt} (hg : B.cross a b c ≠ 0) :
+    ∃ R Z : Set Pt, Tri R ∧ Tri Z ∧ D = R ∪ Z ∧ Z ⊆ B.triangle a b c ∧
+      Disjoint R (interior (B.triangle a b c)) := by
+  obtain ⟨u1, u2, u3, w1, w2, w3, n1, n2, n3, hsub, hint, hsup⟩ := cut_interior_pos hg
+  obtain ⟨A1p, A1m, t1p, t1m, e1, s1p, s1m⟩ := cut_Tri hD u1 w1
+  obtain ⟨A2p, A2m, t2p, t2m, e2, s2p, s2m⟩ := cut_Tri t1p u2 w2
+  obtain ⟨A3p, A3m, t3p, t3m, e3, s3p, s3m⟩ := cut_Tri t2p u3 w3
+  have i2p : A2p ⊆ A1p := by rw [e2]; exact Set.subset_union_left
+  have i2m : A2m ⊆ A1p := by rw [e2]; exact Set.subset_union_right
+  have i3p : A3p ⊆ A2p := by rw [e3]; exact Set.subset_union_left
+  have i3m : A3m ⊆ A2p := by rw [e3]; exact Set.subset_union_right
+  have d23 : Disjoint (interior A2m) (interior A3m) :=
+    (disjoint_interior_of_sides n2 w2 (i3m.trans s2p) s2m).symm
+  have s23 : A2m ∪ A3m ⊆ A1p := Set.union_subset i2m (i3m.trans i2p)
+  have d1 : Disjoint (interior A1m) (interior (A2m ∪ A3m)) :=
+    (disjoint_interior_of_sides n1 w1 (s23.trans s1p) s1m).symm
+  refine ⟨A1m ∪ (A2m ∪ A3m), A3p, Tri_union t1m (Tri_union t2m t3m d23) d1, t3p, ?_, ?_, ?_⟩
+  · rw [e1, e2, e3]; ext x; simp only [Set.mem_union]; tauto
+  · intro p hp
+    apply hsup
+    exact ⟨s1p (i2p (i3p hp)), s2p (i3p hp), s3p hp⟩
+  · rw [Set.disjoint_left]
+    intro p hp hpi
+    obtain ⟨h1, h2, h3⟩ := hint p hpi
+    rcases hp with hp | hp | hp
+    · have : aff u1 w1 p ≤ 0 := s1m hp
+      linarith
+    · have : aff u2 w2 p ≤ 0 := s2m hp
+      linarith
+    · have : aff u3 w3 p ≤ 0 := s3m hp
+      linarith
+
+theorem cut_sub_family {κ : Type} [Fintype κ] (Q : κ → T3) (hQ : ∀ k, Good (Q k)) {D : Set Pt}
+    (hD : Tri D) :
+    ∃ R, Tri R ∧ R ⊆ D ∧ D ⊆ R ∪ ⋃ k, tri (Q k) ∧ ∀ k, Disjoint R (interior (tri (Q k))) := by
+  classical
+  have key : ∀ s : Finset κ, ∃ R, Tri R ∧ R ⊆ D ∧ D ⊆ R ∪ ⋃ k ∈ s, tri (Q k) ∧
+      ∀ k ∈ s, Disjoint R (interior (tri (Q k))) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => exact ⟨D, hD, subset_rfl, by simp, by simp⟩
+    | insert j s hj ih =>
+      obtain ⟨R, hR, hRD, hDs, hdis⟩ := ih
+      obtain ⟨R', Z, hR', hZ, hRe, hZsub, hdisj⟩ := cut3 hR (hQ j)
+      have hR'R : R' ⊆ R := by rw [hRe]; exact Set.subset_union_left
+      refine ⟨R', hR', hR'R.trans hRD, ?_, ?_⟩
+      · intro x hx
+        rcases hDs hx with h | h
+        · rw [hRe] at h
+          rcases h with h | h
+          · exact Or.inl h
+          · right
+            rw [Finset.set_biUnion_insert]
+            exact Or.inl (hZsub h)
+        · right
+          rw [Finset.set_biUnion_insert]
+          exact Or.inr h
+      · intro k hk
+        rcases Finset.mem_insert.1 hk with rfl | hk
+        · exact hdisj
+        · exact (hdis k hk).mono_left hR'R
+  obtain ⟨R, hR, hRD, hDs, hdis⟩ := key Finset.univ
+  exact ⟨R, hR, hRD, by simpa using hDs, fun k => hdis k (Finset.mem_univ k)⟩
+
+theorem Tri_of_Poly {X : Set Pt} (h : Poly X) : Tri X := by
+  classical
+  obtain ⟨ι, _, T, hg, rfl⟩ := h
+  suffices H : ∀ s : Finset ι, Tri (⋃ i ∈ s, tri (T i)) by simpa using H Finset.univ
+  intro s
+  induction s using Finset.induction_on with
+  | empty => simpa using Tri_empty
+  | insert j s hj ih =>
+    obtain ⟨κ, _, Q, hQ, hQd, hXeq⟩ := ih
+    obtain ⟨R, hR, hRD, hDsub, hRdis⟩ := cut_sub_family Q hQ (Tri_triangle (hg j))
+    rw [Finset.set_biUnion_insert, hXeq]
+    have hset : tri (T j) ∪ ⋃ k, tri (Q k) = R ∪ ⋃ k, tri (Q k) := by
+      apply Set.Subset.antisymm
+      · exact Set.union_subset hDsub Set.subset_union_right
+      · exact Set.union_subset_union_left _ hRD
+    rw [hset]
+    refine Tri_union hR (Tri_iUnion (fun k => tri (Q k)) (fun k => Tri_triangle (hQ k)) hQd) ?_
+    exact (disjoint_interior_iUnion (fun k => tri (Q k))
+      (fun k => triangle_subset_closure_interior (hQ k)) R
+      (fun k => (hRdis k).symm.mono_right interior_subset)).symm
+
+theorem Tri_inter {X Y : Set Pt} (hX : Tri X) (hY : Tri Y) :
+    ∃ Z, Tri Z ∧ Z ⊆ X ∩ Y ∧ interior X ∩ interior Y ⊆ Z := by
+  obtain ⟨ι, _, Q, hQ, hQd, hYe⟩ := hY
+  choose R Z hRt hZt hXe hZsub hRdis using fun j => cut3 hX (hQ j)
+  have hZX : ∀ j, Z j ⊆ X := fun j => by rw [hXe j]; exact Set.subset_union_right
+  have hZtri : Tri (⋃ j, Z j) :=
+    Tri_iUnion Z hZt fun i j hij =>
+      (hQd i j hij).mono (interior_mono (hZsub i)) (interior_mono (hZsub j))
+  refine ⟨⋃ j, Z j, hZtri, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hx
+    refine ⟨hZX j hj, ?_⟩
+    rw [hYe]
+    exact Set.mem_iUnion.2 ⟨j, hZsub j hj⟩
+  · rintro q ⟨hqX, hqY⟩
+    by_contra hqZ
+    have hqY' : q ∈ Y := interior_subset hqY
+    rw [hYe] at hqY'
+    obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hqY'
+    have hcl := triangle_subset_closure_interior (hQ j) hj
+    rw [mem_closure_iff] at hcl
+    obtain ⟨r, hr1, hr2⟩ := hcl (interior X ∩ interior Y ∩ (⋃ j, Z j)ᶜ)
+      ((isOpen_interior.inter isOpen_interior).inter hZtri.isClosed.isOpen_compl)
+      ⟨⟨hqX, hqY⟩, hqZ⟩
+    have hrX : r ∈ X := interior_subset hr1.1.1
+    rw [hXe j] at hrX
+    rcases hrX with h | h
+    · exact Set.disjoint_left.1 (hRdis j) h hr2
+    · exact hr1.2 (Set.mem_iUnion.2 ⟨j, h⟩)
+
 end TuriMath.WallaceBolyaiGerwien.P

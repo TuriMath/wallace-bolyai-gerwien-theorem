@@ -1,6 +1,6 @@
 import Theorems.WallaceBolyaiGerwien.Basic
-import Theorems.WallaceBolyaiGerwien.SpecCut
-import Theorems.WallaceBolyaiGerwien.SpecRM
+import Theorems.WallaceBolyaiGerwien.Cut
+import Theorems.WallaceBolyaiGerwien.Measure
 
 /-!
 # The congruence relation `Cong`: reflexive, symmetric, transitive, additive.
@@ -9,12 +9,6 @@ import Theorems.WallaceBolyaiGerwien.SpecRM
 namespace TuriMath.WallaceBolyaiGerwien.P
 
 open MeasureTheory
-
-theorem rigid_injective {g : Pt → Pt} (hg : B.IsRigidMotion g) : Function.Injective g := by
-  obtain ⟨g', _, h1, _⟩ := rigid_symm hg
-  intro x y h
-  have := congrArg g' h
-  rwa [h1, h1] at this
 
 theorem rigid_image_image {g g' : Pt → Pt} (h1 : ∀ x, g' (g x) = x) (S : Set Pt) :
     g' '' (g '' S) = S := by

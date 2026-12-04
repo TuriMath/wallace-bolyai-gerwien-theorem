@@ -1,8 +1,8 @@
 import Theorems.WallaceBolyaiGerwien.Basic
 import Theorems.WallaceBolyaiGerwien.Cong
-import Theorems.WallaceBolyaiGerwien.SpecCore
-import Theorems.WallaceBolyaiGerwien.SpecCut
-import Theorems.WallaceBolyaiGerwien.SpecRM
+import Theorems.WallaceBolyaiGerwien.Core
+import Theorems.WallaceBolyaiGerwien.Cut
+import Theorems.WallaceBolyaiGerwien.Measure
 
 /-!
 # Wallace–Bolyai–Gerwien: assembly of the proof.

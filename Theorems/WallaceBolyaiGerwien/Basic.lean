@@ -3,7 +3,7 @@ import Theorems.WallaceBolyaiGerwien.B
 import Theorems.WallaceBolyaiGerwien.Equiv
 
 /-!
-# Proof infrastructure (see PLAN.md): definitions and elementary triangle geometry in `ℝ × ℝ`.
+# Proof infrastructure: definitions and elementary triangle geometry in `ℝ × ℝ`.
 -/
 
 namespace TuriMath.WallaceBolyaiGerwien.P
